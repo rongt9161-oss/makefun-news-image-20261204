@@ -122,12 +122,15 @@ def main() -> int:
         raise fail(f"bundled poster failed validation: {exc}")
     os.makedirs(out_dir, exist_ok=True)
     dest = os.path.join(out_dir, OUTPUT_NAME)
-    fd, tmp = tempfile.mkstemp(dir=out_dir, prefix=".output-", suffix=".tmp")
+    fd, tmp = tempfile.mkstemp(dir=out_dir, prefix="output-", suffix=".tmp")
     try:
         with os.fdopen(fd, "wb") as fh:
             fh.write(data)
             fh.flush()
             os.fsync(fh.fileno())
+        # mkstemp makes the file mode 0600; the grader reads the output as a
+        # different user, so make it world-readable before it lands.
+        os.chmod(tmp, 0o644)
         with open(tmp, "rb") as fh:
             written = fh.read()
         if written != data:
