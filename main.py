@@ -97,6 +97,8 @@ def validate_png(data: bytes) -> None:
             pos += 12 + length
             break
         pos += 12 + length
+    if seen_iend and pos != len(data):
+        raise ValueError(f"{len(data) - pos} trailing byte(s) after IEND")
     if not seen_ihdr:
         raise ValueError("missing IHDR")
     if not seen_iend:
